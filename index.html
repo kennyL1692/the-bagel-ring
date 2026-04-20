@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Bagel Ring — Petaling Jaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design Tokens ── */
+    :root {
+      --espresso:  #2C1A0E;
+      --caramel:   #C8773A;
+      --latte:     #FAF6F0;
+      --foam:      #F2EAE0;
+      --herb:      #7A8C6E;
+      --roast:     #3D2B1F;
+      --dust:      #8C7B6B;
+      --near-black:#1A0E06;
+
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans:  'Lato', system-ui, sans-serif;
+
+      --section-pad: clamp(60px, 8vw, 120px);
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(44,26,14,0.12);
+      --shadow-hover: 0 10px 36px rgba(44,26,14,0.24);
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--latte); color: var(--roast); line-height: 1.7; }
+    img  { max-width: 100%; display: block; }
+    a    { text-decoration: none; color: inherit; }
+
+    /* ── Utilities ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--espresso);
+      margin-bottom: 0.4rem;
+    }
+    .section-sub {
+      font-size: 1rem;
+      color: var(--dust);
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+    .rule {
+      width: 56px; height: 3px;
+      background: var(--caramel);
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Scroll-reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    /* ═══════════════════════════════════
+       NAV
+    ═══════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.2rem 0;
+      transition: background 0.35s ease, box-shadow 0.35s ease, padding 0.35s ease;
+    }
+    nav.scrolled {
+      background: var(--espresso);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+      padding: 0.85rem 0;
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+    .nav-logo span { color: var(--caramel); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.88);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--caramel); }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px;
+      background: none; border: none;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: #fff; border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; flex-direction: column;
+      background: var(--espresso);
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+    }
+    .mobile-menu.open { max-height: 300px; padding: 1rem 0 1.5rem; }
+    .mobile-menu a {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.9rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.75rem 1.5rem; display: block;
+      transition: color 0.2s, background 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--caramel); background: rgba(255,255,255,0.05); }
+
+    /* ═══════════════════════════════════
+       HERO
+    ═══════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      background:
+        linear-gradient(to right, rgba(26,14,6,0.82) 0%, rgba(44,26,14,0.55) 60%, rgba(44,26,14,0.2) 100%),
+        url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1920&q=80')
+        center / cover no-repeat;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 680px; }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(200,119,58,0.25);
+      color: var(--caramel);
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      padding: 0.4rem 1rem; border-radius: 20px;
+      border: 1px solid rgba(200,119,58,0.4);
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 0.6s ease both;
+    }
+    .hero-headline {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      color: #fff; line-height: 1.15;
+      margin-bottom: 1.2rem;
+      animation: fadeSlideUp 0.6s 0.15s ease both;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: rgba(255,255,255,0.78); font-weight: 300;
+      margin-bottom: 2.5rem;
+      animation: fadeSlideUp 0.6s 0.3s ease both;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeSlideUp 0.6s 0.45s ease both;
+    }
+    .btn-primary {
+      background: var(--caramel); color: #fff;
+      padding: 0.9rem 2.2rem; border-radius: 4px;
+      font-weight: 600; font-size: 0.9rem; letter-spacing: 0.05em;
+      transition: background 0.2s, transform 0.2s; display: inline-block;
+    }
+    .btn-primary:hover { background: #b5662e; transform: translateY(-2px); }
+    .btn-secondary {
+      border: 2px solid rgba(255,255,255,0.55); color: #fff;
+      padding: 0.9rem 2.2rem; border-radius: 4px;
+      font-weight: 600; font-size: 0.9rem; letter-spacing: 0.05em;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s; display: inline-block;
+    }
+    .btn-secondary:hover { border-color:#fff; background:rgba(255,255,255,0.12); transform:translateY(-2px); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .wave { display: block; width: 100%; overflow: hidden; line-height: 0; }
+    .wave svg { display: block; width: 100%; }
+
+    /* ═══════════════════════════════════
+       ABOUT
+    ═══════════════════════════════════ */
+    #about { padding: var(--section-pad) 0; background: var(--latte); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .about-visual {
+      position: relative; height: 460px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-hover);
+    }
+    .about-visual img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .about-visual:hover img { transform: scale(1.04); }
+    .about-visual-badge {
+      position: absolute; bottom: 1.5rem; left: 1.5rem;
+      background: rgba(26,14,6,0.82);
+      color: #fff; font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.5rem 1.1rem; border-radius: 20px;
+      border-left: 3px solid var(--caramel);
+      backdrop-filter: blur(4px);
+    }
+    .about-pills { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
+    .pill {
+      background: var(--foam);
+      border: 1px solid rgba(44,26,14,0.12);
+      color: var(--espresso); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.08em; padding: 0.4rem 1rem; border-radius: 20px;
+    }
+    .about-text p { color: var(--dust); margin-bottom: 1rem; font-weight: 300; font-size: 1.05rem; }
+
+    /* ═══════════════════════════════════
+       MENU
+    ═══════════════════════════════════ */
+    #menu { padding: var(--section-pad) 0; background: var(--foam); }
+    .menu-header { text-align: center; }
+    .menu-header .rule { margin: 0 auto 1.5rem; }
+
+    .tab-bar {
+      display: flex; justify-content: center;
+      background: rgba(44,26,14,0.08);
+      padding: 5px; width: fit-content;
+      margin: 0 auto 3rem; border-radius: 40px;
+    }
+    .tab-btn {
+      padding: 0.65rem 2rem; border-radius: 40px;
+      border: none; background: transparent;
+      color: var(--dust); font-family: var(--sans);
+      font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: background 0.25s, color 0.25s;
+      letter-spacing: 0.05em;
+    }
+    .tab-btn.active { background: var(--espresso); color: #fff; }
+
+    .menu-panel { display: none; }
+    .menu-panel.active { display: grid; }
+    .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+
+    /* Card with photo on top */
+    .menu-card {
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .menu-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+    .card-img {
+      width: 100%; height: 175px;
+      object-fit: cover; display: block;
+      transition: transform 0.5s ease;
+    }
+    .menu-card:hover .card-img { transform: scale(1.06); }
+    .card-img-wrap { overflow: hidden; }
+    .card-body { padding: 1.2rem 1.4rem 1.4rem; }
+    .card-emoji { font-size: 1.4rem; margin-bottom: 0.4rem; }
+    .card-name { font-family: var(--serif); font-size: 1.05rem; color: var(--espresso); margin-bottom: 0.35rem; }
+    .card-desc { font-size: 0.83rem; color: var(--dust); font-weight: 300; line-height: 1.5; margin-bottom: 0.9rem; }
+    .card-price {
+      display: inline-block; background: var(--caramel);
+      color: #fff; font-size: 0.78rem; font-weight: 600;
+      padding: 0.22rem 0.75rem; border-radius: 20px;
+    }
+
+    /* ═══════════════════════════════════
+       LOCATION
+    ═══════════════════════════════════ */
+    #location { padding: var(--section-pad) 0; background: var(--espresso); color: #fff; }
+    #location .section-title { color: #fff; }
+    #location .section-sub { color: rgba(255,255,255,0.55); }
+    #location .rule { background: var(--caramel); }
+    .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .location-address h3 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: 1rem; color: var(--caramel); }
+    .location-address p { color: rgba(255,255,255,0.7); font-weight: 300; margin-bottom: 0.5rem; font-size: 1rem; }
+    .location-note {
+      display: flex; align-items: center; gap: 0.5rem;
+      margin-top: 1.5rem; padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.06);
+      border-left: 3px solid var(--caramel);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem; color: rgba(255,255,255,0.75);
+    }
+    .location-chips { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .loc-chip {
+      background: rgba(200,119,58,0.18);
+      border: 1px solid rgba(200,119,58,0.35);
+      color: var(--caramel); font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.08em; padding: 0.3rem 0.85rem; border-radius: 20px;
+    }
+
+    /* Location photo instead of CSS map */
+    .location-photo {
+      height: 380px; border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,0.35);
+      position: relative;
+    }
+    .location-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .location-photo-caption {
+      position: absolute; bottom: 1.2rem; right: 1.2rem;
+      background: rgba(26,14,6,0.82);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.08em; padding: 0.4rem 0.9rem;
+      border-radius: 20px; backdrop-filter: blur(4px);
+    }
+
+    /* ═══════════════════════════════════
+       HOURS / CONTACT
+    ═══════════════════════════════════ */
+    #contact { padding: var(--section-pad) 0; background: var(--latte); }
+    .contact-header { text-align: center; margin-bottom: 3rem; }
+    .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .contact-card { background: #fff; border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); }
+    .contact-card h3 {
+      font-family: var(--serif); font-size: 1.2rem;
+      color: var(--espresso); margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem; border-bottom: 2px solid var(--foam);
+    }
+
+    .hours-table { width: 100%; border-collapse: collapse; }
+    .hours-table td { padding: 0.55rem 0.4rem; font-size: 0.88rem; color: var(--dust); font-weight: 300; }
+    .hours-table td:first-child { font-weight: 600; color: var(--roast); }
+    .hours-table td:last-child { text-align: right; }
+    .hours-table tr.today td { color: var(--caramel); background: rgba(200,119,58,0.08); border-radius: 6px; }
+    .hours-table tr.today td:first-child { color: var(--caramel); }
+
+    .contact-info p { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--dust); margin-bottom: 0.85rem; font-weight: 300; }
+    .contact-info .icon { font-size: 1.1rem; }
+    .whatsapp-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-top: 0.5rem; background: #25D366; color: #fff;
+      padding: 0.65rem 1.25rem; border-radius: 4px;
+      font-size: 0.85rem; font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .whatsapp-btn:hover { background: #1ebe57; transform: translateY(-2px); }
+
+    .social-links { display: flex; flex-direction: column; gap: 0.85rem; }
+    .social-link {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.65rem 1rem; border-radius: 8px;
+      background: var(--foam); font-size: 0.88rem; font-weight: 600;
+      color: var(--roast); transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+    .social-link:hover { background: var(--caramel); color: #fff; transform: translateX(4px); }
+    .social-icon { font-size: 1.2rem; }
+
+    /* ═══════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════ */
+    footer { background: var(--near-black); padding: 2.5rem 0; text-align: center; }
+    .footer-logo { font-family: var(--serif); font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem; }
+    .footer-logo span { color: var(--caramel); }
+    .footer-tagline { font-size: 0.85rem; color: rgba(255,255,255,0.4); font-weight: 300; margin-bottom: 1.25rem; }
+    .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.25); }
+
+    /* ═══════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════ */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .about-grid, .location-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .about-visual { height: 300px; }
+      .location-photo { height: 260px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .hero-btns { flex-direction: column; }
+      .btn-primary, .btn-secondary { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav id="main-nav">
+    <div class="container nav-inner">
+      <a href="#hero" class="nav-logo">🥯 The <span>Bagel</span> Ring</a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#location">Find Us</a></li>
+        <li><a href="#contact">Hours</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="#about"    onclick="closeMenu()">About</a>
+      <a href="#menu"     onclick="closeMenu()">Menu</a>
+      <a href="#location" onclick="closeMenu()">Find Us</a>
+      <a href="#contact"  onclick="closeMenu()">Hours</a>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-tag">Petaling Jaya · SS2</span>
+        <h1 class="hero-headline">Freshly Baked.<br>Boldly Brewed.</h1>
+        <p class="hero-sub">Artisan bagels and specialty coffee in the heart of Petaling Jaya. Every bite, every sip — made with love.</p>
+        <div class="hero-btns">
+          <a href="#menu"     class="btn-primary">See Our Menu</a>
+          <a href="#location" class="btn-secondary">Find Us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave -->
+  <div class="wave">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 70" preserveAspectRatio="none">
+      <path fill="#FAF6F0" d="M0,40 C360,80 1080,0 1440,40 L1440,70 L0,70 Z"/>
+    </svg>
+  </div>
+
+  <!-- ═══ ABOUT ═══ -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-visual reveal">
+          <img
+            src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80"
+            alt="The Bagel Ring cafe interior" loading="lazy"
+          />
+          <div class="about-visual-badge">📍 SS2, Petaling Jaya</div>
+        </div>
+
+        <div class="reveal">
+          <div class="rule"></div>
+          <h2 class="section-title">A little corner<br>of warmth in PJ</h2>
+          <p class="section-sub">Our story</p>
+          <div class="about-text">
+            <p>Born from a love of good coffee and even better bread, The Bagel Ring opened in SS2 with one simple mission: give Petaling Jaya a place to slow down, savour, and connect.</p>
+            <p>We hand-roll every bagel fresh each morning — kettle-boiled the old-fashioned way before hitting the oven. Our beans are sourced from small farms across Malaysia and Southeast Asia, roasted locally in small batches.</p>
+            <p>Whether you're working solo or catching up with friends, our corner is yours.</p>
+          </div>
+          <div class="about-pills">
+            <span class="pill">Est. 2019</span>
+            <span class="pill">SS2, Petaling Jaya</span>
+            <span class="pill">Hand-rolled daily</span>
+            <span class="pill">Single-origin coffee</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave -->
+  <div class="wave" style="background:var(--latte);">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 70" preserveAspectRatio="none">
+      <path fill="#F2EAE0" d="M0,30 C480,70 960,0 1440,30 L1440,70 L0,70 Z"/>
+    </svg>
+  </div>
+
+  <!-- ═══ MENU ═══ -->
+  <section id="menu">
+    <div class="container">
+      <div class="menu-header reveal">
+        <div class="rule"></div>
+        <h2 class="section-title">What We Serve</h2>
+        <p class="section-sub">Everything made fresh, every single day</p>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="bagels">🥯 Bagels</button>
+          <button class="tab-btn"        data-tab="coffee">☕ Coffee</button>
+        </div>
+      </div>
+
+      <!-- ── Bagels ── -->
+      <div class="menu-panel active menu-grid" id="panel-bagels">
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Classic Plain Bagel"
+              src="https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🥯</div>
+            <div class="card-name">Classic Plain</div>
+            <div class="card-desc">Served with your choice of butter or cream cheese. Simple, perfect.</div>
+            <span class="card-price">RM 8</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Everything Bagel"
+              src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🌿</div>
+            <div class="card-name">Everything Bagel</div>
+            <div class="card-desc">Sesame, poppy seeds, garlic, onion — the classic NY everything crust.</div>
+            <span class="card-price">RM 9</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Salmon Cream Cheese Bagel"
+              src="https://images.unsplash.com/photo-1519984388953-d2406bc725e1?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🐟</div>
+            <div class="card-name">Salmon & Cream Cheese</div>
+            <div class="card-desc">House-cured salmon, whipped cream cheese, capers, fresh dill.</div>
+            <span class="card-price">RM 18</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Avocado Egg Bagel"
+              src="https://images.unsplash.com/photo-1588137378633-dea1336ce1e2?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🥑</div>
+            <div class="card-name">Avocado & Egg</div>
+            <div class="card-desc">Soft scrambled egg, smashed avocado, chilli flakes, microgreens.</div>
+            <span class="card-price">RM 16</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Cinnamon Raisin Bagel"
+              src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🍂</div>
+            <div class="card-name">Cinnamon Raisin</div>
+            <div class="card-desc">Warm and sweet with house honey butter. A morning favourite.</div>
+            <span class="card-price">RM 9</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Mushroom Brie Bagel"
+              src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🍄</div>
+            <div class="card-name">Mushroom & Brie</div>
+            <div class="card-desc">Sautéed wild mushroom, melted brie, rocket, balsamic glaze.</div>
+            <span class="card-price">RM 17</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="PJ Special Bagel"
+              src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🌶️</div>
+            <div class="card-name">PJ Special</div>
+            <div class="card-desc">Rendang-spiced pulled chicken, pickled cucumber, fried shallots. Our local hero.</div>
+            <span class="card-price">RM 19</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Kaya Butter Bagel"
+              src="https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🍯</div>
+            <div class="card-name">Kaya & Butter</div>
+            <div class="card-desc">Malaysian kaya coconut jam with salted French butter. A true local classic.</div>
+            <span class="card-price">RM 10</span>
+          </div>
+        </div>
+
+      </div><!-- /panel-bagels -->
+
+      <!-- ── Coffee ── -->
+      <div class="menu-panel menu-grid" id="panel-coffee">
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Espresso"
+              src="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">☕</div>
+            <div class="card-name">Espresso</div>
+            <div class="card-desc">Double shot, pure and unapologetic. Single-origin Sabah bean.</div>
+            <span class="card-price">RM 8</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Americano"
+              src="https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🖤</div>
+            <div class="card-name">Americano</div>
+            <div class="card-desc">Espresso stretched with hot water. Clean, bold, uncomplicated.</div>
+            <span class="card-price">RM 10</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Flat White"
+              src="https://images.unsplash.com/photo-1522992319-0365e5f11656?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🥛</div>
+            <div class="card-name">Flat White</div>
+            <div class="card-desc">Silky microfoam poured over a ristretto double. 5oz only.</div>
+            <span class="card-price">RM 13</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Latte"
+              src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">☁️</div>
+            <div class="card-name">Latte</div>
+            <div class="card-desc">Smooth, light-roast espresso with steamed whole milk. A gentle start.</div>
+            <span class="card-price">RM 13</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Iced Caramel Latte"
+              src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🧊</div>
+            <div class="card-name">Iced Caramel Latte</div>
+            <div class="card-desc">House-made caramel syrup, espresso, cold fresh milk over ice.</div>
+            <span class="card-price">RM 15</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Cold Brew"
+              src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🌙</div>
+            <div class="card-name">Cold Brew</div>
+            <div class="card-desc">18-hour steeping process. Bold, smooth, low-acid. Black or with milk.</div>
+            <span class="card-price">RM 14</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Matcha Latte"
+              src="https://images.unsplash.com/photo-1532635241-17e820acc59f?auto=format&fit=crop&w=600&h=350&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🍵</div>
+            <div class="card-name">Matcha Latte</div>
+            <div class="card-desc">Ceremonial-grade matcha, steamed oat or whole milk. Hot or iced.</div>
+            <span class="card-price">RM 14</span>
+          </div>
+        </div>
+
+        <div class="menu-card reveal">
+          <div class="card-img-wrap">
+            <img class="card-img" loading="lazy" alt="Yuzu Cold Foam"
+              src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&h=350&crop=bottom&q=80"/>
+          </div>
+          <div class="card-body">
+            <div class="card-emoji">🍋</div>
+            <div class="card-name">Yuzu Cold Foam</div>
+            <div class="card-desc">Iced Americano topped with house-made yuzu-infused cold foam.</div>
+            <span class="card-price">RM 16</span>
+          </div>
+        </div>
+
+      </div><!-- /panel-coffee -->
+    </div>
+  </section>
+
+  <!-- Wave -->
+  <div class="wave" style="background:var(--foam);">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 70" preserveAspectRatio="none">
+      <path fill="#2C1A0E" d="M0,50 C360,10 1080,70 1440,20 L1440,70 L0,70 Z"/>
+    </svg>
+  </div>
+
+  <!-- ═══ LOCATION ═══ -->
+  <section id="location">
+    <div class="container">
+      <div class="location-grid">
+
+        <div class="reveal">
+          <div class="rule"></div>
+          <h2 class="section-title">Come Find Us</h2>
+          <p class="section-sub">Right in the heart of SS2</p>
+          <div class="location-address">
+            <h3>The Bagel Ring</h3>
+            <p>12, Jalan SS 2/55</p>
+            <p>SS 2, 47300 Petaling Jaya</p>
+            <p>Selangor, Malaysia</p>
+            <div class="location-note">
+              🚇 5-minute walk from Asia Jaya LRT Station (Kelana Jaya Line)
+            </div>
+            <div class="location-chips">
+              <span class="loc-chip">Near TTDI</span>
+              <span class="loc-chip">SS2</span>
+              <span class="loc-chip">Damansara</span>
+              <span class="loc-chip">Asia Jaya LRT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="location-photo reveal">
+          <img
+            src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80"
+            alt="Cozy cafe table and coffee" loading="lazy"
+          />
+          <div class="location-photo-caption">📍 SS2, Petaling Jaya</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Wave -->
+  <div class="wave" style="background:var(--espresso);">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 70" preserveAspectRatio="none">
+      <path fill="#FAF6F0" d="M0,20 C480,70 960,0 1440,50 L1440,70 L0,70 Z"/>
+    </svg>
+  </div>
+
+  <!-- ═══ HOURS / CONTACT ═══ -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-header reveal">
+        <div class="rule" style="margin:0 auto 1rem;"></div>
+        <h2 class="section-title">Hours &amp; Contact</h2>
+        <p class="section-sub">We'd love to see you</p>
+      </div>
+      <div class="contact-grid">
+
+        <div class="contact-card reveal">
+          <h3>Opening Hours</h3>
+          <table class="hours-table" id="hours-table">
+            <tr data-day="1,2,3,4,5"><td>Mon – Fri</td><td>8:00 AM – 6:00 PM</td></tr>
+            <tr data-day="6">        <td>Saturday</td>  <td>8:00 AM – 7:00 PM</td></tr>
+            <tr data-day="0">        <td>Sunday</td>    <td>9:00 AM – 5:00 PM</td></tr>
+          </table>
+        </div>
+
+        <div class="contact-card reveal">
+          <h3>Get in Touch</h3>
+          <div class="contact-info">
+            <p><span class="icon">📞</span> +60 3-7865 4321</p>
+            <p><span class="icon">✉️</span> hello@thebagelring.my</p>
+            <p><span class="icon">📍</span> 12, Jalan SS 2/55, PJ</p>
+          </div>
+          <a href="https://wa.me/60378654321" class="whatsapp-btn">
+            <span>💬</span> Chat on WhatsApp
+          </a>
+        </div>
+
+        <div class="contact-card reveal">
+          <h3>Follow Us</h3>
+          <div class="social-links">
+            <a href="#" class="social-link"><span class="social-icon">📸</span><span>@thebagelring</span></a>
+            <a href="#" class="social-link"><span class="social-icon">👍</span><span>The Bagel Ring PJ</span></a>
+            <a href="#" class="social-link"><span class="social-icon">🍴</span><span>thebagelring.my</span></a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <div class="container">
+      <div class="footer-logo">🥯 The <span>Bagel</span> Ring</div>
+      <p class="footer-tagline">Freshly baked. Boldly brewed. Petaling Jaya.</p>
+      <p class="footer-copy">&copy; 2024 The Bagel Ring. All rights reserved. SS2, Petaling Jaya, Selangor.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll
+    const nav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Hamburger
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+    function closeMenu() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    }
+
+    // Menu tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Today's hours
+    const today = new Date().getDay();
+    document.querySelectorAll('#hours-table tr').forEach(row => {
+      if (row.dataset.day.split(',').map(Number).includes(today))
+        row.classList.add('today');
+    });
+
+    // Scroll-reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
